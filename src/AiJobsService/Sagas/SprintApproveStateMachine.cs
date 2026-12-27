@@ -63,7 +63,9 @@ public sealed class SprintApproveStateMachine : MassTransitStateMachine<SprintAp
                 .Schedule(CreateTimeout, ctx => new SprintApproveTimeoutExpired(ctx.Saga.CorrelationId))
                 .TransitionTo(CreatingSprint));
 
-        During(CreatingSprint,
+        // Todo can publish SprintCreated before this instance leaves Initial.
+        // DuringAny excludes Initial, so handle that state explicitly.
+        During(Initial, CreatingSprint,
             When(SprintCreated)
                 .Unschedule(CreateTimeout)
                 .ThenAsync(async ctx =>
@@ -114,8 +116,9 @@ public sealed class SprintApproveStateMachine : MassTransitStateMachine<SprintAp
                     ctx.Saga.LastError ?? "Sprint approval failed.",
                     DateTime.UtcNow))
                 .TransitionTo(Failed)
-                .Finalize(),
+                .Finalize());
 
+        During(CreatingSprint,
             When(CreateTimeout.Received)
                 .ThenAsync(async ctx =>
                 {

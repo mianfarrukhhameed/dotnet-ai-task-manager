@@ -9,7 +9,7 @@
 @inject SprintOptimizerHubService SprintOptimizerHubService
 @implements IAsyncDisposable
 
-<MudText Typo="Typo.h4" GutterBottom="true">AI Task Assistant</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="ai-chat-page">AI Task Assistant</MudText>
 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
   Ask questions about your workload, propose tool actions, or optimize a sprint.
 </MudText>
@@ -21,8 +21,9 @@
                     Label="Question"
                     Variant="Variant.Outlined"
                     Lines="3"
+                    data-testid="ai-chat-question"
                     Placeholder="What am I working on this week?" />
-      <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_loading" OnClick="AskAsync">Ask</MudButton>
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_loading" OnClick="AskAsync" data-testid="ai-chat-ask">Ask</MudButton>
     </MudStack>
   </MudTabPanel>
 
@@ -32,8 +33,9 @@
                     Label="Prompt"
                     Variant="Variant.Outlined"
                     Lines="3"
+                    data-testid="ai-chat-tools-prompt"
                     Placeholder="Create 3 tasks for Q2 planning with high priority" />
-      <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_loading" OnClick="ProposeToolsAsync">
+      <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_loading" OnClick="ProposeToolsAsync" data-testid="ai-chat-propose">
         Propose tools
       </MudButton>
 
@@ -58,7 +60,7 @@
               </MudPaper>
             }
             <MudStack Row="true" Spacing="2" Class="mt-3">
-              <MudButton Variant="Variant.Filled" Color="Color.Success" Disabled="_loading" OnClick="ExecuteToolsAsync">
+              <MudButton Variant="Variant.Filled" Color="Color.Success" Disabled="_loading" OnClick="ExecuteToolsAsync" data-testid="ai-chat-tools-confirm">
                 Confirm &amp; execute
               </MudButton>
               <MudButton Variant="Variant.Outlined" Disabled="_loading" OnClick="ClearProposal">Cancel</MudButton>
@@ -106,7 +108,8 @@
     <MudStack Row="true" Spacing="2" Class="mb-3">
       <MudButton Variant="Variant.Filled" Color="Color.Primary"
                  Disabled="_loading || IsSprintJobActive"
-                 OnClick="OptimizeSprintAsync">
+                 OnClick="OptimizeSprintAsync"
+                 data-testid="ai-chat-optimize-sprint">
         Optimize Sprint
       </MudButton>
       @if (IsSprintJobActive && _sprintJob is not null)
@@ -218,7 +221,8 @@
         <MudStack Row="true" Spacing="2">
           <MudButton Variant="Variant.Filled" Color="Color.Primary"
                      Disabled="_loading || _approvalSelectedIds.Count == 0"
-                     OnClick="ApproveSprintProposalAsync">
+                     OnClick="ApproveSprintProposalAsync"
+                     data-testid="ai-chat-approve-sprint">
             Approve &amp; create sprint
           </MudButton>
           <MudButton Variant="Variant.Outlined" Color="Color.Error"
@@ -330,7 +334,7 @@
     <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">
       Model: @_response.Model
     </MudText>
-    <MudText Typo="Typo.body1" Style="white-space: pre-wrap;">@_response.Answer</MudText>
+    <MudText Typo="Typo.body1" Style="white-space: pre-wrap;" data-testid="ai-chat-answer">@_response.Answer</MudText>
     @if (_response.Sources.Count > 0)
     {
       <MudText Typo="Typo.subtitle2" Class="mt-3 mb-1">Sources</MudText>

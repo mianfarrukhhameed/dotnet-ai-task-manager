@@ -89,7 +89,15 @@ builder.Services.AddMassTransit(x =>
         o.UsePostgres();
     });
 
-    x.SetKebabCaseEndpointNameFormatter();
+    var endpointPrefix = builder.Configuration["MassTransit:EndpointPrefix"];
+    if (string.IsNullOrWhiteSpace(endpointPrefix))
+    {
+        x.SetKebabCaseEndpointNameFormatter();
+    }
+    else
+    {
+        x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(endpointPrefix, includeNamespace: false));
+    }
 
     x.UsingRabbitMq((context, cfg) =>
     {
@@ -104,9 +112,11 @@ builder.Services.AddMassTransit(x =>
 
 var host = builder.Build();
 
-if (builder.Environment.IsDevelopment())
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
 {
     Fistix.TaskManager.DataLayer.Startup.ApplyMigrations(host.Services);
 }
 
 await host.RunAsync();
+
+public partial class Program;

@@ -10,6 +10,7 @@
       <MudTextField @bind-Value="Command.Title"
                     Label="Title"
                     Variant="Variant.Outlined"
+                    data-testid="todo-edit-title"
                     Error="@HasError(nameof(UpdateTodoTaskCommand.Title))"
                     ErrorText="@GetError(nameof(UpdateTodoTaskCommand.Title))" />
 
@@ -53,7 +54,7 @@
       }
 
       <MudStack Row="true" Spacing="2">
-        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Save</MudButton>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" data-testid="todo-edit-save">Save</MudButton>
         <MudButton Variant="Variant.Outlined" OnClick="HandleCancel">Cancel</MudButton>
       </MudStack>
     </MudStack>

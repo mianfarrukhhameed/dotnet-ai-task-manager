@@ -6,7 +6,7 @@
 
 @inject TodoDataService TodoDataService
 
-<MudText Typo="Typo.h4" GutterBottom="true">Sprints</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="sprints-page">Sprints</MudText>
 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
   Sprints created by the AI sprint optimizer.
 </MudText>
@@ -37,7 +37,7 @@ else if (_sprints.Count == 0)
 }
 else
 {
-  <MudTable Items="_sprints" Hover="true" Breakpoint="Breakpoint.Sm" Loading="_loading" OnRowClick="OnRowClick" T="SprintDto">
+  <MudTable Items="_sprints" Hover="true" Breakpoint="Breakpoint.Sm" Loading="_loading" OnRowClick="OnRowClick" T="SprintDto" data-testid="sprints-grid">
     <HeaderContent>
       <MudTh>Name</MudTh>
       <MudTh>Dates</MudTh>

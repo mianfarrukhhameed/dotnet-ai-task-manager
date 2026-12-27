@@ -26,7 +26,15 @@ public static class MassTransitExtensions
                 o.UseBusOutbox();
             });
 
-            x.SetKebabCaseEndpointNameFormatter();
+            var endpointPrefix = configuration["MassTransit:EndpointPrefix"];
+            if (string.IsNullOrWhiteSpace(endpointPrefix))
+            {
+                x.SetKebabCaseEndpointNameFormatter();
+            }
+            else
+            {
+                x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(endpointPrefix, includeNamespace: false));
+            }
 
             x.UsingRabbitMq((context, cfg) =>
             {

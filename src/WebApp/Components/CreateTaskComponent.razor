@@ -2,7 +2,7 @@
 @using Fistix.TaskManager.ViewModel.Validators.Todos
 @using FluentValidation
 
-<MudPaper Class="pa-4" Elevation="2">
+<MudPaper Class="pa-4" Elevation="2" data-testid="todo-create-form">
   <MudText Typo="Typo.h6" Class="mb-4">Create New Task</MudText>
 
   <EditForm Model="@Command" OnSubmit="HandleSubmit">
@@ -11,6 +11,7 @@
                     Label="Title"
                     Variant="Variant.Outlined"
                     Required="true"
+                    data-testid="todo-create-title"
                     Error="@HasError(nameof(CreateTodoTaskCommand.Title))"
                     ErrorText="@GetError(nameof(CreateTodoTaskCommand.Title))" />
 
@@ -18,6 +19,7 @@
                     Label="Description"
                     Variant="Variant.Outlined"
                     Lines="3"
+                    data-testid="todo-create-description"
                     Error="@HasError(nameof(CreateTodoTaskCommand.Description))"
                     ErrorText="@GetError(nameof(CreateTodoTaskCommand.Description))" />
 
@@ -25,10 +27,11 @@
                      DateChanged="OnDueDateChanged"
                      Label="Due Date"
                      Variant="Variant.Outlined"
+                     data-testid="todo-create-due"
                      Error="@HasError(nameof(CreateTodoTaskCommand.DueDate))"
                      ErrorText="@GetError(nameof(CreateTodoTaskCommand.DueDate))" />
 
-      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary">Create task</MudButton>
+      <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" data-testid="todo-create-submit">Create task</MudButton>
     </MudStack>
   </EditForm>
 </MudPaper>

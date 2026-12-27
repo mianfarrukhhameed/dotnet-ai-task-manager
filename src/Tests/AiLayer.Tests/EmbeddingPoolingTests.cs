@@ -61,15 +61,17 @@ public class EmbeddingPoolingTests
     }
 }
 
+[Trait("Category", "ManualEval")]
 public class OnnxBgeEmbeddingServiceIntegrationTests
 {
     [Fact]
+    [Trait("Category", "ManualEval")]
     public async Task GenerateEmbedding_WhenModelPresent_ReturnsUnit384Vector()
     {
         var modelDir = FindModelDirectory();
         if (modelDir is null)
         {
-            // Optional integration: no weights checked in — skip without failing CI.
+            // Optional nightly eval: no weights checked in — skip without failing CI.
             return;
         }
 

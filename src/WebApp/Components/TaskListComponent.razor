@@ -14,9 +14,10 @@
                   Adornment="Adornment.Start"
                   AdornmentIcon="@Icons.Material.Filled.Search"
                   Immediate="true"
+                  data-testid="todo-search"
                   Style="min-width: 16rem; flex: 1;" />
-    <MudSwitch @bind-Value="_useSemanticSearch" Label="Semantic search" Color="Color.Primary" />
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RunSearch" Disabled="_searching">
+    <MudSwitch @bind-Value="_useSemanticSearch" Label="Semantic search" Color="Color.Primary" data-testid="todo-semantic-toggle" />
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="RunSearch" Disabled="_searching" data-testid="todo-search-submit">
       Search
     </MudButton>
   </MudStack>
@@ -65,7 +66,7 @@
   </MudPaper>
 }
 
-<MudTable Items="DisplayedTasks" Hover="true" Breakpoint="Breakpoint.Sm" Loading="_searching" Dense="true">
+<MudTable Items="DisplayedTasks" Hover="true" Breakpoint="Breakpoint.Sm" Loading="_searching" Dense="true" data-testid="todo-grid">
   <HeaderContent>
     <MudTh Style="width:3rem">#</MudTh>
     <MudTh>Title</MudTh>
@@ -85,7 +86,7 @@
       <MudChip T="string" Size="Size.Small" Color="@GetPriorityColor(context.Priority)">@context.Priority</MudChip>
     </MudTd>
     <MudTd DataLabel="Actions" Style="text-align:center">
-      <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => ShowTaskDetails(context))">
+      <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => ShowTaskDetails(context))" data-testid="todo-details">
         Details
       </MudButton>
     </MudTd>

@@ -21,6 +21,7 @@ namespace Fistix.TaskManager.ServiceLayer.Tests;
 /// Runs the v2-gap manual matrix against sample handbooks using real chunking + BGE vector retrieval.
 /// Output is written to test console — run with: dotnet test --filter KnowledgeLabGapAnalysis
 /// </summary>
+[Trait("Category", "ManualEval")]
 public class KnowledgeLabGapAnalysisTests
 {
     private const int ChunkSize = 800;
@@ -33,6 +34,7 @@ public class KnowledgeLabGapAnalysisTests
     public KnowledgeLabGapAnalysisTests(ITestOutputHelper output) => _output = output;
 
     [Fact]
+    [Trait("Category", "ManualEval")]
     public async Task RunV2GapMatrix_AndPrintResults()
     {
         var repoRoot = FindRepoRoot();

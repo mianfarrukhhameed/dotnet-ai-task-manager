@@ -4,8 +4,8 @@
 @using Microsoft.Extensions.Logging
 @implements IAsyncDisposable
 
-<MudStack Spacing="3">
-  <MudText Typo="Typo.h5">@TodoItem.Title</MudText>
+<MudStack Spacing="3" data-testid="todo-details-panel">
+  <MudText Typo="Typo.h5" data-testid="todo-details-title">@TodoItem.Title</MudText>
 
   <MudGrid>
     <MudItem xs="12" sm="6">
@@ -51,7 +51,7 @@
     }
     else if (!string.IsNullOrEmpty(Summary))
     {
-      <MudText Typo="Typo.body2">@Summary</MudText>
+      <MudText Typo="Typo.body2" data-testid="todo-summary">@Summary</MudText>
       <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2">
         Generated: @(SummaryGeneratedAt?.ToString("g") ?? "Unknown") · Model: @(SummaryModel ?? "Unknown")@(FromCache ? " · Cached" : "")
       </MudText>
@@ -60,7 +60,7 @@
     {
       <MudText Typo="Typo.body2" Color="Color.Secondary">
         No AI summary yet.
-        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="GenerateSummary">Generate</MudButton>
+        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="GenerateSummary" data-testid="todo-summarize">Generate</MudButton>
       </MudText>
     }
   </MudPaper>
@@ -114,7 +114,7 @@
       @if (ShouldShowApplyButton())
       {
         <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small" Class="mt-2"
-                   OnClick="ApplySuggestedPriority" Disabled="IsApplyingPriority">
+                   OnClick="ApplySuggestedPriority" Disabled="IsApplyingPriority" data-testid="todo-apply-priority">
           Apply @Classification.SuggestedPriority
         </MudButton>
       }
@@ -131,13 +131,13 @@
     {
       <MudText Typo="Typo.body2" Color="Color.Secondary">
         No AI priority suggestion yet.
-        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="GenerateClassification">Generate</MudButton>
+        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="GenerateClassification" data-testid="todo-classify">Generate</MudButton>
       </MudText>
     }
   </MudPaper>
 
   <MudStack Row="true" Spacing="2">
-    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="HandleEdit">Edit</MudButton>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="HandleEdit" data-testid="todo-edit">Edit</MudButton>
     <MudButton Variant="Variant.Outlined" OnClick="HandleClose">Close</MudButton>
   </MudStack>
 </MudStack>

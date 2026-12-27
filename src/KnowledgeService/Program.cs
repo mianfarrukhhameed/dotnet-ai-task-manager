@@ -16,9 +16,12 @@ if (builder.Environment.IsDevelopment())
 
 var app = builder.Build();
 app.MapDefaultEndpoints();
-if (app.Environment.IsDevelopment()) Startup.ApplyMigrations(app.Services);
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing")) Startup.ApplyMigrations(app.Services);
+if (!app.Environment.IsEnvironment("Testing")) app.UseHttpsRedirection();
 app.UseDevelopmentSwagger(masterConfig);
 app.UseMicroservicePipeline(masterConfig);
 app.MapControllers();
 await app.RunAsync();
+
+public partial class Program;
+

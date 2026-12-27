@@ -67,7 +67,7 @@ var app = builder.Build();
 
 app.MapDefaultEndpoints();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {
     Fistix.TaskManager.DataLayer.Startup.ApplyMigrations(app.Services);
 }
@@ -82,7 +82,10 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHttpsRedirection();
+}
 app.UseSecurityHeaders();
 app.UseRouting();
 app.UseCommonService(masterConfig, app.Environment);
@@ -92,3 +95,6 @@ app.MapControllers();
 app.MapHub<VoiceTranscribeHub>(VoiceTranscribeHub.HubPath);
 
 await app.RunAsync();
+
+public partial class Program;
+

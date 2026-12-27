@@ -20,7 +20,7 @@ else if (_loading || _sprint is null)
 }
 else
 {
-  <MudText Typo="Typo.h4" GutterBottom="true">@_sprint.Name</MudText>
+  <MudText Typo="Typo.h4" GutterBottom="true" data-testid="sprint-detail">@_sprint.Name</MudText>
   <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
     @_sprint.StartDate.ToString("yyyy-MM-dd") – @_sprint.EndDate.ToString("yyyy-MM-dd")
     · created @_sprint.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC

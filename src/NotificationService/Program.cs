@@ -58,7 +58,15 @@ builder.Services.AddMassTransit(x =>
     x.AddConsumer<SprintOptimizerJobUpdatedConsumer>();
     x.AddConsumer<SprintApprovalNotifyConsumer>();
     x.AddConsumer<KnowledgeIngestUpdatedConsumer>();
-    x.SetKebabCaseEndpointNameFormatter();
+    var endpointPrefix = builder.Configuration["MassTransit:EndpointPrefix"];
+    if (string.IsNullOrWhiteSpace(endpointPrefix))
+    {
+        x.SetKebabCaseEndpointNameFormatter();
+    }
+    else
+    {
+        x.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(endpointPrefix, includeNamespace: false));
+    }
     x.UsingRabbitMq((context, cfg) =>
     {
         var connectionString = builder.Configuration.GetConnectionString("rabbitmq")
@@ -81,3 +89,6 @@ app.MapHub<SprintOptimizerHub>(SprintOptimizerHub.HubPath);
 app.MapHub<KnowledgeIngestHub>(KnowledgeIngestHub.HubPath);
 
 await app.RunAsync();
+
+public partial class Program;
+
