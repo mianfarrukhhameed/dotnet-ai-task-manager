@@ -437,3 +437,15 @@ obj
 # Local ONNX embedding model weights (download via scripts/download-bge-onnx.sh)
 models/
 *.onnx
+
+# Playwright Auth0 storage state (never commit session tokens)
+**/playwright/.auth/
+**/*storageState*.json
+src/Tests/WebApp.E2E/.auth/
+
+# `*.e2e` is case-insensitive on macOS/Windows and would hide src/Tests/WebApp.E2E
+!src/Tests/WebApp.E2E/
+!src/Tests/WebApp.E2E/**
+src/Tests/WebApp.E2E/bin/
+src/Tests/WebApp.E2E/obj/
+src/Tests/WebApp.E2E/.auth/

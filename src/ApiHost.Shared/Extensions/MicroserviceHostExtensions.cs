@@ -107,7 +107,7 @@ public static class MicroserviceHostExtensions
 
                 configureBus?.Invoke(x);
 
-                x.SetKebabCaseEndpointNameFormatter();
+                x.UseConfiguredEndpointNames(configuration);
                 x.UsingRabbitMq((context, cfg) =>
                 {
                     var cs = configuration.GetConnectionString("rabbitmq")

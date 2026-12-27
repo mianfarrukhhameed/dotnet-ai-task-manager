@@ -35,6 +35,7 @@
       <MudStack Spacing="1" AlignItems="AlignItems.Center">
         <button type="button"
                 @ref="_holdButton"
+                data-testid="voice-dictate"
                 class="mud-button-root voice-ptt-button @(_recording ? "is-recording" : null)"
                 disabled="@(_busy && !_recording)"
                 aria-pressed="@_recording"

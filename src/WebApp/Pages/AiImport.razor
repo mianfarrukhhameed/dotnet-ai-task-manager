@@ -9,7 +9,7 @@
 @inject ISnackbar Snackbar
 @implements IAsyncDisposable
 
-<MudText Typo="Typo.h4" GutterBottom="true">CSV Import &amp; AI Batch</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="ai-import-page">CSV Import &amp; AI Batch</MudText>
 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
   Import tasks without AI metadata, then select an import batch and run embedding / classify / summarize.
 </MudText>
@@ -19,6 +19,7 @@
     <MudPaper Class="pa-4" Elevation="1">
       <MudText Typo="Typo.h6" Class="mb-3">1. Import CSV</MudText>
       <MudStack Spacing="3">
+        <div data-testid="ai-import-upload">
         <MudFileUpload T="IBrowserFile" Accept=".csv,text/csv" FilesChanged="OnFileSelected">
           <ActivatorContent>
             <MudButton Variant="Variant.Outlined"
@@ -28,6 +29,7 @@
             </MudButton>
           </ActivatorContent>
         </MudFileUpload>
+        </div>
         <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Start">
           <MudTextField @bind-Value="_importTag" Label="Import batch code" Variant="Variant.Outlined"
                         HelperText="Unique per import by default. Reuse only if replacing."
@@ -40,7 +42,7 @@
           <MudButton Variant="Variant.Outlined" Disabled="_busy || _selectedFile is null" OnClick="() => ImportAsync(dryRun: true)">
             Dry run
           </MudButton>
-          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || _selectedFile is null" OnClick="() => ImportAsync(dryRun: false)">
+          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || _selectedFile is null" OnClick="() => ImportAsync(dryRun: false)" data-testid="ai-import-submit">
             Import
           </MudButton>
         </MudStack>
@@ -93,7 +95,8 @@
         <MudCheckBox @bind-Value="_onlyMissing" Label="Only missing (skip already processed)" Color="Color.Primary" />
         <MudButton Variant="Variant.Filled" Color="Color.Secondary"
                    Disabled="_busy || string.IsNullOrWhiteSpace(_batchImportTag)"
-                   OnClick="StartBatchAsync">
+                   OnClick="StartBatchAsync"
+                   data-testid="ai-import-start-batch">
           Start batch
         </MudButton>
       </MudStack>
@@ -174,7 +177,7 @@
       }
       else
       {
-        <MudChip T="string" Color="@StatusColor(_job.Status)" Class="mb-2">@_job.Status</MudChip>
+        <MudChip T="string" Color="@StatusColor(_job.Status)" Class="mb-2" data-testid="ai-import-batch-status">@_job.Status</MudChip>
         <MudText Typo="Typo.body2" Class="mb-1">
           Step <strong>@_job.CurrentStep</strong> · @_job.Cursor / @_job.Total
           · completed @_job.Completed · failed @_job.Failed · skipped @_job.Skipped

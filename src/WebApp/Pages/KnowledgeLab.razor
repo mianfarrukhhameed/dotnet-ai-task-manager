@@ -8,7 +8,7 @@
 @inject ISnackbar Snackbar
 @implements IAsyncDisposable
 
-<MudText Typo="Typo.h4" GutterBottom="true">Knowledge Lab</MudText>
+<MudText Typo="Typo.h4" GutterBottom="true" data-testid="knowledge-page">Knowledge Lab</MudText>
 <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
   Upload a text, Markdown, or PDF file, watch parse → chunk → embed, then ask questions grounded in your documents.
 </MudText>
@@ -18,6 +18,7 @@
     <MudPaper Class="pa-4 mb-4" Elevation="1">
       <MudText Typo="Typo.h6" Class="mb-3">1. Upload</MudText>
       <MudStack Spacing="3">
+        <div data-testid="knowledge-upload">
         <MudFileUpload T="IBrowserFile" Accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" FilesChanged="OnFileSelected">
           <ActivatorContent>
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.UploadFile">
@@ -25,9 +26,11 @@
             </MudButton>
           </ActivatorContent>
         </MudFileUpload>
+        </div>
         <MudButton Variant="Variant.Filled" Color="Color.Primary"
                    Disabled="_busy || _selectedFile is null"
-                   OnClick="UploadAsync">
+                   OnClick="UploadAsync"
+                   data-testid="knowledge-index">
           Index file
         </MudButton>
         @if (_job is not null)
@@ -93,10 +96,11 @@
                       Label="Question"
                       Variant="Variant.Outlined"
                       Lines="3"
+                      data-testid="knowledge-question"
                       Placeholder="@(_selectedDocument is null ? "Ask across all your documents" : $"Ask about {_selectedDocument.FileName}")" />
         <MudSwitch @bind-Value="_includeTodos" Label="Include my todos" Color="Color.Primary" />
         <MudStack Row="true" Spacing="2">
-          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="AskAsync">Ask</MudButton>
+          <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy" OnClick="AskAsync" data-testid="knowledge-ask">Ask</MudButton>
           @if (_selectedDocument is not null)
           {
             <MudChip T="string" Color="Color.Info" OnClose="ClearSelectedDocument">
@@ -108,7 +112,7 @@
         {
           <MudPaper Class="pa-4" Outlined="true">
             <MudText Typo="Typo.caption" Color="Color.Secondary">Model: @_answer.Model</MudText>
-            <MudText Typo="Typo.body1" Class="mt-2" Style="white-space: pre-wrap;">@_answer.Answer</MudText>
+            <MudText Typo="Typo.body1" Class="mt-2" Style="white-space: pre-wrap;" data-testid="knowledge-answer">@_answer.Answer</MudText>
             @if (_answer.Sources.Count > 0)
             {
               <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2">Sources</MudText>

@@ -128,12 +128,11 @@ public sealed class ApproveSprintOptimizerProposalCommandHandler
         job.StatusMessage = "Creating sprint from approved proposal…";
         job.Status = AiBatchJobStatus.Running;
         job.ProposalJson = SprintOptimizerJobMapper.SerializeProposal(proposal);
-        await _jobRepository.UpdateAsync(job, cancellationToken);
-        await _notifier.NotifyAsync(SprintOptimizerJobMapper.ToDto(job), cancellationToken);
 
         if (_aiConfig.Features.EnableSprintApproveSaga && _publishEndpoint is not null)
         {
             var selectedIds = selectedTodos.Select(t => t.ExternalId).ToList();
+            // Publish before SaveChanges so the bus outbox row commits with the job update.
             await _publishEndpoint.Publish(
                 new SprintApproveRequested(
                     job.ExternalId,
@@ -146,12 +145,17 @@ public sealed class ApproveSprintOptimizerProposalCommandHandler
                     job.MaxTasks,
                     DateTime.UtcNow),
                 cancellationToken);
+            await _jobRepository.UpdateAsync(job, cancellationToken);
+            await _notifier.NotifyAsync(SprintOptimizerJobMapper.ToDto(job), cancellationToken);
 
             return new ApproveSprintOptimizerProposalCommandResult
             {
                 Payload = SprintOptimizerJobMapper.ToDto(job)
             };
         }
+
+        await _jobRepository.UpdateAsync(job, cancellationToken);
+        await _notifier.NotifyAsync(SprintOptimizerJobMapper.ToDto(job), cancellationToken);
 
         var response = await _persistService.PersistApprovedAsync(
             job,

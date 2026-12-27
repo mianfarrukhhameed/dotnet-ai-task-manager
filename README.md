@@ -128,6 +128,29 @@ Feature flags live under `Ai:Features` in host `appsettings.json` (e.g. [`src/To
 
 Implementation notes: [`docs/AI_FEATURES.md`](docs/AI_FEATURES.md).
 
+## Tests
+
+```bash
+# Fast unit / component tests (CI unit job)
+dotnet test src/TaskManager.sln --filter "FullyQualifiedName!~Integration.Tests&FullyQualifiedName!~WebApp.E2E&Category!=ManualEval"
+
+# Postgres / host integration (Docker required)
+dotnet test src/Tests/Integration.Tests
+
+# Manual Knowledge Lab matrix / optional ONNX
+dotnet test src/Tests/ServiceLayer.Tests --filter "Category=ManualEval"
+dotnet test src/Tests/AiLayer.Tests --filter "Category=ManualEval"
+
+# Playwright E2E (Aspire + Auth0 test users). First run:
+#   dotnet build src/Tests/WebApp.E2E
+#   pwsh src/Tests/WebApp.E2E/bin/Debug/net10.0/playwright.ps1 install chromium
+# Env: E2E_BASE_URL, E2E_API_URL, E2E_AUTH0_USER, E2E_AUTH0_PASSWORD
+# Optional isolation: E2E_AUTH0_USER_B, E2E_AUTH0_PASSWORD_B. Optional voice: E2E_VOICE=1
+dotnet test src/Tests/WebApp.E2E
+```
+
+Playwright E2E lives in `src/Tests/WebApp.E2E` and needs Auth0 test-user secrets plus a running Aspire stack. Tests skip when the stack or secrets are missing. Do not commit Playwright `storageState` files.
+
 ## AI observability (OpenTelemetry)
 
 AI features emit GenAI-oriented traces and metrics on ActivitySource/Meter `TaskManager.Ai` (classify, summarize, RAG, tools, embeddings, sprint optimizer). MassTransit publish/consume spans are registered in ServiceDefaults (`ActivitySource`/`Meter` `MassTransit`), so under Aspire a create-todo HTTP request and AiWorker `ClassifyTodo` / `EmbedTodo` work share the same `trace_id` (W3C `traceparent` on RabbitMQ).

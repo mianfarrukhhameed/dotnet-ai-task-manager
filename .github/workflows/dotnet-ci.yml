@@ -1,0 +1,70 @@
+name: .NET CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore src/TaskManager.sln
+      - run: dotnet build src/TaskManager.sln --configuration Release --no-restore
+      - name: Unit tests
+        run: >
+          dotnet test src/TaskManager.sln
+          --configuration Release --no-restore --no-build
+          --filter "FullyQualifiedName!~Integration.Tests&FullyQualifiedName!~WebApp.E2E&Category!=ManualEval"
+
+  integration:
+    runs-on: ubuntu-latest
+    needs: unit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore src/Tests/Integration.Tests/Integration.Tests.csproj
+      - run: dotnet test src/Tests/Integration.Tests/Integration.Tests.csproj --configuration Release
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    needs: integration
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Playwright E2E
+        env:
+          E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+          E2E_API_URL: ${{ vars.E2E_API_URL }}
+          E2E_AUTH0_USER: ${{ secrets.E2E_AUTH0_USER }}
+          E2E_AUTH0_PASSWORD: ${{ secrets.E2E_AUTH0_PASSWORD }}
+          E2E_AUTH0_USER_B: ${{ secrets.E2E_AUTH0_USER_B }}
+          E2E_AUTH0_PASSWORD_B: ${{ secrets.E2E_AUTH0_PASSWORD_B }}
+        run: |
+          dotnet build src/Tests/WebApp.E2E/WebApp.E2E.csproj --configuration Release
+          pwsh src/Tests/WebApp.E2E/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+          dotnet test src/Tests/WebApp.E2E/WebApp.E2E.csproj --configuration Release --no-build
+
+  nightly-eval:
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test src/Tests/ServiceLayer.Tests/ServiceLayer.Tests.csproj --configuration Release --filter "Category=ManualEval"
+      - run: dotnet test src/Tests/AiLayer.Tests/AiLayer.Tests.csproj --configuration Release --filter "Category=ManualEval"
